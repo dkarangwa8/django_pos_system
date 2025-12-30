@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - POS & Payroll System{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Sales Overview Section -->
+    <section class="metrics-section">
+        <h2 class="section-title mb-lg">Sales Overview</h2>
+
+        <div class="metrics-grid">
+            <!-- Total Revenue Card -->
+            <div class="metric-card">
+                <div class="metric-value">${{ total_revenue|floatformat:0 }}</div>
+                <div class="metric-label">Total Revenue</div>
+                <div class="metric-change {% if revenue_change >= 0 %}positive{% else %}negative{% endif %}">
+                    <i class="fas fa-arrow-{% if revenue_change >= 0 %}up{% else %}down{% endif %}"></i>
+                    {{ revenue_change|abs }}% From Last Day
+                </div>
+            </div>
+
+            <!-- Total Orders Card -->
+            <div class="metric-card">
+                <div class="metric-value">{{ total_orders }}</div>
+                <div class="metric-label">Total Orders</div>
+                <div class="metric-change {% if orders_change >= 0 %}positive{% else %}negative{% endif %}">
+                    <i class="fas fa-arrow-{% if orders_change >= 0 %}up{% else %}down{% endif %}"></i>
+                    {{ orders_change|abs }}% From Last Day
+                </div>
+            </div>
+
+            <!-- Total Customers Card -->
+            <div class="metric-card">
+                <div class="metric-value">{{ total_customers }}</div>
+                <div class="metric-label">Total Customers</div>
+                <div class="metric-change {% if customers_change >= 0 %}positive{% else %}negative{% endif %}">
+                    <i class="fas fa-arrow-{% if customers_change >= 0 %}up{% else %}down{% endif %}"></i>
+                    {{ customers_change|abs }}% From Last Day
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sales Chart Section -->
+    <section class="chart-section">
+        <div class="chart-header">
+            <h3 class="chart-title">Total Sales This Month Today</h3>
+        </div>
+        <div class="chart-container">
+            <canvas id="salesChart" class="chart-canvas"></canvas>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Sales Chart Data
+        const salesData = {
+            labels: [
+                {% for sale in sales_data %}
+        '{{ sale.date|date:"M d" }}'{% if not forloop.last %}, {% endif %}
+        {% endfor %}
+        ],
+        datasets: [{
+            label: 'Sales Amount',
+            data: [
+                {% for sale in sales_data %}
+                    {{ sale.sales_amount }}{% if not forloop.last %}, {% endif %}
+    {% endfor %}
+            ],
+    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+        borderColor: 'rgb(37, 99, 235)',
+            borderWidth: 2,
+                fill: true,
+                    tension: 0.4
+        }]
+    };
+
+    // Chart Configuration
+    const config = {
+        type: 'line',
+        data: salesData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    titleColor: '#fff',
+                    bodyColor: '#fff',
+                    borderColor: 'rgba(255, 255, 255, 0.2)',
+                    borderWidth: 1
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    },
+                    ticks: {
+                        callback: function (value) {
+                            return '$' + value.toLocaleString();
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            },
+            interaction: {
+                mode: 'nearest',
+                axis: 'x',
+                intersect: false
+            }
+        }
+    };
+
+    // Create Chart
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    new Chart(ctx, config);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Inventory - POS System{% endblock %}
+{% block page_title %}Inventory Management{% endblock %}
+
+{% block content %}
+<div class="table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Warehouse</th>
+                <th>Quantity</th>
+                <th>Reorder Level</th>
+                <th>Status</th>
+                <th>Last Updated</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for inv in inventories %}
+            <tr>
+                <td>{{ inv.product.name }}</td>
+                <td>{{ inv.warehouse.name }}</td>
+                <td>{{ inv.quantity }}</td>
+                <td>{{ inv.reorder_level }}</td>
+                <td>
+                    <span
+                        class="badge badge-{% if inv.stock_status == 'out' %}danger{% elif inv.stock_status == 'low' %}warning{% else %}success{% endif %}">
+                        {% if inv.stock_status == 'out' %}Out of Stock
+                        {% elif inv.stock_status == 'low' %}Low Stock
+                        {% else %}In Stock{% endif %}
+                    </span>
+                </td>
+                <td>{{ inv.last_updated|date:"M d, Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">No inventory items found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

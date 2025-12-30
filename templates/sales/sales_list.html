@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Sales - POS System{% endblock %}
+{% block page_title %}Sales Management{% endblock %}
+
+{% block content %}
+<div class="table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Sale #</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Amount</th>
+                <th>Payment</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sale in sales %}
+            <tr>
+                <td>{{ sale.sale_number }}</td>
+                <td>{{ sale.date|date:"M d, Y" }}</td>
+                <td>{{ sale.customer.name|default:"Walk-in" }}</td>
+                <td>${{ sale.total_amount }}</td>
+                <td>{{ sale.get_payment_method_display }}</td>
+                <td>
+                    <span
+                        class="badge badge-{% if sale.status == 'COMPLETED' %}success{% elif sale.status == 'PENDING' %}warning{% else %}danger{% endif %}">
+                        {{ sale.get_status_display }}
+                    </span>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">No sales found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
